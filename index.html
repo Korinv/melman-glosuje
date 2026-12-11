@@ -211,7 +211,7 @@
     <section class="card">
       <div class="badge" id="dateBadge">Ładowanie daty...</div>
       <h1>Na kogo zagłosuje dziś Melman?</h1>
-      <p class="subtitle">Codzienny losowy typ żyrafy z hipochondrią — zmienia się co 24 godziny.</p>
+      <p class="subtitle">Codzienny losowy typ żyrafy z Polkowic — studenta cyberbezpieczeństwa z czujnym uchem i słabymi nerwami.</p>
 
       <div class="pick-box">
         <div class="logo-wrap" id="selectedLogo"></div>
@@ -235,129 +235,105 @@
   </main>
 
   <script>
-    // Pomocnicza funkcja generująca proste SVG jako Data URL
-    // Aby użyć własnego pliku graficznego, zamień svgLogo(...) na: "./logo/nazwa.png"
-    function svgLogo(label, bgColor, textColor = "#ffffff", shape = "rect") {
-      const shapeSvg =
-        shape === "circle"
-          ? `<circle cx="48" cy="48" r="42" fill="${bgColor}" />`
-          : `<rect x="6" y="6" width="84" height="84" rx="18" fill="${bgColor}" />`;
-
-      const fontSize = label.length > 5 ? 16 : label.length > 3 ? 20 : 26;
-
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
-          ${shapeSvg}
-          <text x="48" y="55" text-anchor="middle" fill="${textColor}"
-                font-family="Arial, sans-serif" font-weight="700" font-size="${fontSize}">
-            ${label}
-          </text>
-        </svg>
-      `.trim();
-
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
-
     const PARTIES = [
       {
         name: "Prawo i Sprawiedliwość",
         short: "PiS",
         logo: "./logo/pis.jpg",
-        quote: "Melman: „A czy w ich programie jest coś na ból gardła od przeciągu w zoo?”"
+        quote: "Melman: „W Polkowicach sąsiad odpalił grilla za wcześnie — już dzwonię na policję i sprawdzam logi z kamery!”"
       },
       {
         name: "Koalicja Obywatelska",
         short: "KO",
         logo: "./logo/ko.png",
-        quote: "Melman: „Podoba mi się ten pomarańczowy kolor, przypomina mi marchewkę.”"
+        quote: "Melman: „Na studiach z cyberbezpieczeństwa uczą nas przejrzystości — ale jak ktoś nie ma 2FA, to zgłaszam incydent!”"
       },
       {
         name: "Polskie Stronnictwo Ludowe",
         short: "PSL",
         logo: "./logo/psl.jpg",
-        quote: "Melman: „Świeże powietrze i zielona koniczyna? Brzmi zdrowo!”"
+        quote: "Melman: „Spokojne życie pod Polkowicami super, tylko kto zaparkował na trawniku? Już wybieram numer na dyżurnego!”"
       },
       {
         name: "Polska 2050",
         short: "PL2050",
         logo: "./logo/2050.png",
-        quote: "Melman: „Do 2050 roku może wreszcie odkryją, co mi naprawdę dolega...”"
+        quote: "Melman: „Do 2050 roku załatamy wszystkie dziury w systemie, a na razie spisuję rejestracje aut z głośnym wydechem.”"
       },
       {
         name: "Nowa Lewica",
         short: "LEWICA",
         logo: "./logo/lewica.jpg",
-        quote: "Melman: „Darmowe badania profilaktyczne dla każdego mieszkańca wybiegu!”"
+        quote: "Melman: „Każdy zasługuje na bezpieczne łącze i darmowy antywirus — a na hałaśliwych sąsiadów mam skrót na klawiaturze.”"
       },
       {
         name: "Partia Razem",
         short: "RAZEM",
         logo: "./logo/razem.jpg",
-        quote: "Melman: „Razem raźniej — zwłaszcza jak trzeba iść do lekarza.”"
+        quote: "Melman: „Razem pilnujemy porządku w sieci i na osiedlu w Polkowicach. Ktoś nie posprzątał po psie? Notuję.”"
       },
       {
         name: "Konfederacja Wolność i Niepodległość",
         short: "KONF.",
         logo: "./logo/konf.png",
-        quote: "Melman: „Mniej przepisów, więcej spokoju — tylko niech nikt nie kicha!”"
+        quote: "Melman: „Mniej regulacji w kodzie, ale jak ktoś skanuje moje porty, to od razu idzie zawiadomienie!”"
       },
       {
         name: "Konfederacja Korony Polskiej",
         short: "KKP",
         logo: "./logo/kkp.png",
-        quote: "Melman: „Uroczysta atmosfera! Tylko bez gwałtownych ruchów, bo mnie zakłuje w boku.”"
+        quote: "Melman: „U mnie na wykładach z cyberbezpieczeństwa musi być żelazny ład — zero samowolki i zero nieautoryzowanych zapytań.”"
       },
       {
         name: "Unia Centrum",
         short: "UC",
         logo: "./logo/centrum.jpg",
-        quote: "Melman: „Pośrodku zawsze najbezpieczniej — z dala od przeciągów.”"
+        quote: "Melman: „Złoty środek to stabilny firewall i cisza nocna w Polkowicach po 22:00.”"
       },
       {
         name: "Kukiz'15",
         short: "K'15",
         logo: "./logo/kukiz.png",
-        quote: "Melman: „Krótka piłka: czy mam dziś gorączkę, czy tylko mi ciepło?”"
+        quote: "Melman: „Krótka piłka: wykryłem phishing, zrobiłem zrzut ekranu i już piszę raport na komisariat.”"
       },
       {
         name: "Partia Zieloni",
         short: "ZIELONI",
         logo: "./logo/zieloni.png",
-        quote: "Melman: „Zielone liście to podstawa zbilansowanej diety!”"
+        quote: "Melman: „Eko-podejście to też niski pobór mocy na serwerach i donos na każdego, kto pali śmieci w piecu.”"
       },
       {
         name: "Unia Pracy",
         short: "UP",
         logo: "./logo/unia.png",
-        quote: "Melman: „Praca u podstaw — na przykład nad spokojnym oddechem.”"
+        quote: "Melman: „Solidna robota po godzinach: audyt bezpieczeństwa sieci i patrol okna nad polkowicką ulicą.”"
       },
       {
         name: "Bezpartyjni Samorządowcy",
         short: "BS",
         logo: "./logo/bezpartyjni.png",
-        quote: "Melman: „Lokalnie najlepiej widać, czy katar już przechodzi.”"
+        quote: "Melman: „Samorząd blisko ludzi — w Polkowicach znam każdy podejrzany ruch na klatce schodowej.”"
       },
       {
         name: "Ruch Narodowy",
         short: "RN",
         logo: "./logo/narodowy.webp",
-        quote: "Melman: „Tradycja i hart ducha — przydadzą się przy kichnięciu.”"
+        quote: "Melman: „Obrona granic zaczyna się od twardej zapory sieciowej i czujnego oka na osiedlowym parkingu.”"
       },
       {
         name: "Wolni Republikanie",
         short: "WR",
         logo: "./logo/republikanie.webp",
-        quote: "Melman: „Ważne, żeby każdy miał swój kąt i zapas chusteczek.”"
+        quote: "Melman: „Klucz prywatny trzymam pod kluczem, a jak ktoś łamie zasady, dzwonię na policję bez wahania.”"
       },
       {
         name: "Demokracja Bezpośrednia",
         short: "DB",
         logo: "./logo/demo.jpg",
-        quote: "Melman: „Zapytajmy wprost: czy ten kaszel brzmi niepokojąco?”"
+        quote: "Melman: „Głosujmy wprost: czy ten podejrzany hałas pod Polkowicami kwalifikuje się już pod interwencję?”"
       }
     ];
 
-    // Haszujący generator liczb pseudolosowych (Mulberry32)
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -369,7 +345,6 @@
       };
     }
 
-    // Zamienia datę (np. "2026-12-11") na liczbowy seed
     function dateToSeed(dateStr) {
       let hash = 2166136261;
       for (let i = 0; i < dateStr.length; i++) {
