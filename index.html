@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Na kogo zagłosuje dziś Melman?</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #182026;
+      --muted: #5c6b77;
+      --border: #e3e8ee;
+      --accent: #2b6cb0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 12px 32px rgba(24, 32, 38, 0.06);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eef4fb;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .pick-box {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      background: #fafbfd;
+      margin-bottom: 24px;
+    }
+
+    .logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 8px;
+    }
+
+    .party-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .party-short {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .melman-quote {
+      font-style: italic;
+      color: var(--text);
+      background: #ffffff;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      text-align: left;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: #f1f5f9;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: #22568d;
+    }
+
+    .all-parties-toggle {
+      margin-top: 8px;
+    }
+
+    .grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .grid.open {
+      display: grid;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <div class="badge" id="dateBadge">Ładowanie daty...</div>
+      <h1>Na kogo zagłosuje dziś Melman?</h1>
+      <p class="subtitle">Codzienny losowy typ żyrafy z hipochondrią — zmienia się co 24 godziny.</p>
+
+      <div class="pick-box">
+        <div class="logo-wrap" id="selectedLogo"></div>
+        <h2 class="party-name" id="selectedName">...</h2>
+        <div class="party-short" id="selectedShort"></div>
+        <p class="melman-quote" id="selectedQuote"></p>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btnToday" type="button">Pokaż dzisiejszy typ Melmana</button>
+        <button id="btnTestRandom" type="button">Symuluj inny dzień (test)</button>
+        <button id="btnToggleList" type="button">Pokaż wszystkie partie</button>
+      </div>
+
+      <div class="grid" id="partiesGrid"></div>
+
+      <p class="footer-note">
+        Projekt satyryczny. Listę partii i ich logotypów możesz dowolnie rozbudować w kodzie strony.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // Pomocnicza funkcja generująca proste SVG jako Data URL
+    // Aby użyć własnego pliku graficznego, zamień svgLogo(...) na: "./logo/nazwa.png"
+    function svgLogo(label, bgColor, textColor = "#ffffff", shape = "rect") {
+      const shapeSvg =
+        shape === "circle"
+          ? `<circle cx="48" cy="48" r="42" fill="${bgColor}" />`
+          : `<rect x="6" y="6" width="84" height="84" rx="18" fill="${bgColor}" />`;
+
+      const fontSize = label.length > 5 ? 16 : label.length > 3 ? 20 : 26;
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+          ${shapeSvg}
+          <text x="48" y="55" text-anchor="middle" fill="${textColor}"
+                font-family="Arial, sans-serif" font-weight="700" font-size="${fontSize}">
+            ${label}
+          </text>
+        </svg>
+      `.trim();
+
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const PARTIES = [
+      {
+        name: "Prawo i Sprawiedliwość",
+        short: "PiS",
+        logo: "./logo/pis.jpg",
+        quote: "Melman: „A czy w ich programie jest coś na ból gardła od przeciągu w zoo?”"
+      },
+      {
+        name: "Koalicja Obywatelska",
+        short: "KO",
+        logo: "./logo/ko.png",
+        quote: "Melman: „Podoba mi się ten pomarańczowy kolor, przypomina mi marchewkę.”"
+      },
+      {
+        name: "Polskie Stronnictwo Ludowe",
+        short: "PSL",
+        logo: "./logo/psl.jpg",
+        quote: "Melman: „Świeże powietrze i zielona koniczyna? Brzmi zdrowo!”"
+      },
+      {
+        name: "Polska 2050",
+        short: "PL2050",
+        logo: "./logo/2050.png",
+        quote: "Melman: „Do 2050 roku może wreszcie odkryją, co mi naprawdę dolega...”"
+      },
+      {
+        name: "Nowa Lewica",
+        short: "LEWICA",
+        logo: "./logo/lewica.jpg",
+        quote: "Melman: „Darmowe badania profilaktyczne dla każdego mieszkańca wybiegu!”"
+      },
+      {
+        name: "Partia Razem",
+        short: "RAZEM",
+        logo: "./logo/razem.jpg",
+        quote: "Melman: „Razem raźniej — zwłaszcza jak trzeba iść do lekarza.”"
+      },
+      {
+        name: "Konfederacja Wolność i Niepodległość",
+        short: "KONF.",
+        logo: "./logo/konf.png",
+        quote: "Melman: „Mniej przepisów, więcej spokoju — tylko niech nikt nie kicha!”"
+      },
+      {
+        name: "Konfederacja Korony Polskiej",
+        short: "KKP",
+        logo: "./logo/kkp.png",
+        quote: "Melman: „Uroczysta atmosfera! Tylko bez gwałtownych ruchów, bo mnie zakłuje w boku.”"
+      },
+      {
+        name: "Unia Centrum",
+        short: "UC",
+        logo: "./logo/centrum.jpg",
+        quote: "Melman: „Pośrodku zawsze najbezpieczniej — z dala od przeciągów.”"
+      },
+      {
+        name: "Kukiz'15",
+        short: "K'15",
+        logo: "./logo/kukiz.png",
+        quote: "Melman: „Krótka piłka: czy mam dziś gorączkę, czy tylko mi ciepło?”"
+      },
+      {
+        name: "Partia Zieloni",
+        short: "ZIELONI",
+        logo: "./logo/zieloni.png",
+        quote: "Melman: „Zielone liście to podstawa zbilansowanej diety!”"
+      },
+      {
+        name: "Unia Pracy",
+        short: "UP",
+        logo: "./logo/unia.png",
+        quote: "Melman: „Praca u podstaw — na przykład nad spokojnym oddechem.”"
+      },
+      {
+        name: "Bezpartyjni Samorządowcy",
+        short: "BS",
+        logo: "./logo/bezpartyjni.png",
+        quote: "Melman: „Lokalnie najlepiej widać, czy katar już przechodzi.”"
+      },
+      {
+        name: "Ruch Narodowy",
+        short: "RN",
+        logo: "./logo/narodowy.webp",
+        quote: "Melman: „Tradycja i hart ducha — przydadzą się przy kichnięciu.”"
+      },
+      {
+        name: "Wolni Republikanie",
+        short: "WR",
+        logo: "./logo/republikanie.webp",
+        quote: "Melman: „Ważne, żeby każdy miał swój kąt i zapas chusteczek.”"
+      },
+      {
+        name: "Demokracja Bezpośrednia",
+        short: "DB",
+        logo: "./logo/demo.jpg",
+        quote: "Melman: „Zapytajmy wprost: czy ten kaszel brzmi niepokojąco?”"
+      }
+    ];
+
+    // Haszujący generator liczb pseudolosowych (Mulberry32)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Zamienia datę (np. "2026-12-11") na liczbowy seed
+    function dateToSeed(dateStr) {
+      let hash = 2166136261;
+      for (let i = 0; i < dateStr.length; i++) {
+        hash ^= dateStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDatePolish(dateObj) {
+      return dateObj.toLocaleDateString("pl-PL", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function pickPartyForDate(dateObj) {
+      const key = formatDateKey(dateObj);
+      const rand = mulberry32(dateToSeed(key));
+      const index = Math.floor(rand() * PARTIES.length);
+      return PARTIES[index];
+    }
+
+    function renderPick(dateObj, isSimulated = false) {
+      const party = pickPartyForDate(dateObj);
+      const badge = document.getElementById("dateBadge");
+      const logoBox = document.getElementById("selectedLogo");
+      const nameEl = document.getElementById("selectedName");
+      const shortEl = document.getElementById("selectedShort");
+      const quoteEl = document.getElementById("selectedQuote");
+
+      badge.textContent =
+        formatDatePolish(dateObj) + (isSimulated ? " (podgląd testowy)" : " (dzisiejszy typ)");
+
+      logoBox.innerHTML = `<img src="${party.logo}" alt="Logo ${party.name}" />`;
+      nameEl.textContent = party.name;
+      shortEl.textContent = `Skrót: ${party.short}`;
+      quoteEl.textContent = party.quote;
+    }
+
+    function renderAllParties() {
+      const grid = document.getElementById("partiesGrid");
+      grid.innerHTML = PARTIES.map(
+        (p) => `
+          <div class="mini-card">
+            <div class="mini-logo">
+              <img src="${p.logo}" alt="${p.name}" style="width:36px;height:36px;object-fit:contain;" />
+            </div>
+            <div class="mini-title">${p.name} <span style="color:#5c6b77;font-weight:500;">(${p.short})</span></div>
+          </div>
+        `
+      ).join("");
+    }
+
+    let simulatedOffsetDays = 0;
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      simulatedOffsetDays = 0;
+      renderPick(new Date(), false);
+    });
+
+    document.getElementById("btnTestRandom").addEventListener("click", () => {
+      simulatedOffsetDays += Math.floor(Math.random() * 14) + 1;
+      const testDate = new Date();
+      testDate.setDate(testDate.getDate() + simulatedOffsetDays);
+      renderPick(testDate, true);
+    });
+
+    document.getElementById("btnToggleList").addEventListener("click", () => {
+      const grid = document.getElementById("partiesGrid");
+      grid.classList.toggle("open");
+    });
+
+    renderAllParties();
+    renderPick(new Date(), false);
+  </script>
+</body>
+</html>
